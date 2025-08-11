@@ -49,7 +49,7 @@ app.use(
 //cors
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: "https://what-s-app-web-clone-frontend.vercel.app",
     credentials: true,
   })
 );
