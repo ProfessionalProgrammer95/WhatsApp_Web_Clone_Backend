@@ -29,15 +29,15 @@ server = app.listen(PORT, () => {
   logger.info(`Server is listening at ${PORT}.`);
 });
 
+
+const RAW_ORIGINS =
+  process.env.CORS_ORIGINS || process.env.CLIENT_ENDPOINT || "";
+const ALLOWED_ORIGINS = RAW_ORIGINS.split(",")
+  .map(s => s.trim().replace(/\/+$/, "")) // trim trailing '/'
+  .filter(Boolean);
 //socket io
 const io = new Server(server, {
-  pingTimeout: 60000,
-  cors: {
-    origin: process.env.CLIENT_ENDPOINT,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true,
-  },
+  cors: { origin: ALLOWED_ORIGINS, credentials: true, methods: ["GET","POST"] },
 });
 io.on("connection", (socket) => {
   logger.info("socket io connected successfully.");

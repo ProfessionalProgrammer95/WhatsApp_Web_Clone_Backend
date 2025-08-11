@@ -47,12 +47,20 @@ app.use(
 );
 
 //cors
-app.use(
-  cors({
-    origin: "https://what-s-app-web-clone-frontend.vercel.app",
-    credentials: true,
-  })
-);
+const RAW_ORIGINS = process.env.CORS_ORIGINS || process.env.CLIENT_ENDPOINT || "";
+const ALLOWED_ORIGINS = RAW_ORIGINS.split(",")
+  .map(s => s.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true);
+    if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+    return cb(new Error(`Not allowed by CORS: ${origin}`));
+  },
+  credentials: true,
+}));
 
 //api v1 routes
 app.use("/api/v1", routes);
